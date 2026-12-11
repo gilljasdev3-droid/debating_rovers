@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rebuttal: debate an AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Geist:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --canvas:#09090B;--surface:#121215;--border:rgba(255,255,255,.08);--text:#FAFAFA;--muted:#A1A1AA;
+  --accent:#F59E0B;--accent-ink:#1A1000;--fx:245,158,11;--radius:16px;--gap:12px;
+  --ease:cubic-bezier(.2,0,0,1);--fast:150ms;
+  --display:"Bricolage Grotesque","Geist",ui-sans-serif,system-ui,sans-serif;
+  --sans:"Geist","Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--canvas);color:var(--text);color-scheme:dark}
+body{font:16px/1.5 var(--sans)}
+main{max-width:1200px;margin:0 auto;padding:24px 16px 64px}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 0 20px}
+.brand{font:800 20px var(--display);letter-spacing:-.03em}
+.badge{font:12px var(--mono);padding:2px 8px;border:1px solid var(--border);border-radius:999px;color:var(--muted)}
+.badge.live{color:var(--accent);border-color:rgba(var(--fx),.4)}
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--gap)}
+.card{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;overflow:hidden;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);transition:border-color var(--fast) var(--ease)}
+.card>*{position:relative;z-index:1}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity var(--fast);
+  background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgba(var(--fx),.10),transparent 70%)}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;opacity:0;transition:opacity var(--fast);
+  background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(var(--fx),.7),transparent 70%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+@media (hover:hover){.card:hover::before,.card:hover::after{opacity:1}}
+.label{font:12px var(--mono);color:var(--muted);margin:0 0 12px}
+.hero{grid-column:span 7}
+.round{grid-column:span 5;display:flex;flex-direction:column;justify-content:space-between}
+.log{grid-column:span 8}
+.coach{grid-column:span 4}
+.compose{grid-column:span 12}
+h1{font:800 clamp(3.5rem,9vw,7.5rem)/.9 var(--display);letter-spacing:-.045em;margin:0 0 20px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--accent)}
+.lead{color:var(--muted);max-width:52ch;margin:0 0 20px}
+textarea,select{width:100%;background:var(--canvas);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:12px;font:inherit;resize:vertical}
+textarea::placeholder{color:#71717A}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.seg{display:flex;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.seg button{background:transparent;color:var(--muted);border:0;padding:10px 16px;font:inherit;cursor:pointer;transition:background var(--fast),color var(--fast)}
+.seg button[aria-pressed=true]{background:rgba(var(--fx),.14);color:var(--accent)}
+select{width:auto;padding:10px 12px}
+.btn{border:1px solid var(--border);background:transparent;color:var(--text);border-radius:10px;padding:10px 18px;font:500 15px var(--sans);cursor:pointer;transition:border-color var(--fast),filter var(--fast),transform 120ms}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.metric{font:800 clamp(4rem,9vw,7rem)/1 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.metric small{font-size:.4em;color:var(--muted);font-weight:500}
+.motion{font:500 15px var(--mono);color:var(--muted);margin:0}
+.log-list{max-height:440px;min-height:260px;overflow:auto;display:flex;flex-direction:column;gap:16px;padding-right:4px}
+.empty{color:var(--muted);margin:auto;text-align:center;max-width:36ch}
+.msg .who{font:12px var(--mono);color:var(--muted);margin-bottom:4px}
+.msg.ai .who{color:var(--accent)}
+.msg p{margin:0;white-space:pre-wrap;max-width:68ch}
+.msg.ai{border-left:2px solid rgba(var(--fx),.6);padding-left:14px}
+.coach dl{margin:0;display:grid;gap:14px}
+.coach dt{font:12px var(--mono);color:var(--accent)}
+.coach dd{margin:2px 0 0;color:var(--text)}
+.hint{color:var(--muted);font-size:14px}
+.err{color:#FCA5A5}
+@media (max-width:900px){.bento{grid-template-columns:repeat(6,1fr)}.bento>*{grid-column:span 6!important}}
+@media (max-width:560px){.bento{grid-template-columns:1fr}.bento>*{grid-column:auto!important}.card{padding:18px}}
+@media (prefers-reduced-motion:no-preference){h1{animation:rise .6s var(--ease) both}@keyframes rise{from{opacity:0;transform:translateY(12px)}}}
+</style>
+</head>
+<body>
+<main>
+  <header><span class="brand">Rebuttal</span><span class="badge live" id="status">Idle</span></header>
+  <div class="bento">
+
+    <section class="card hero" aria-labelledby="h">
+      <h1 id="h">Argue it <em>out.</em></h1>
+      <p class="lead">Set a motion, pick your side, and the AI takes the opposite one. Five rounds, then a verdict.</p>
+      <label class="label" for="motion">Motion</label>
+      <textarea id="motion" rows="2" maxlength="300" placeholder="This house believes cities should ban private cars downtown."></textarea>
+      <div class="row">
+        <div class="seg" role="group" aria-label="Your side">
+          <button type="button" data-side="for" aria-pressed="true">I argue for</button>
+          <button type="button" data-side="against" aria-pressed="false">I argue against</button>
+        </div>
+        <select id="level" aria-label="Opponent difficulty">
+          <option value="friendly">Friendly</option><option value="sharp" selected>Sharp</option><option value="merciless">Merciless</option>
+        </select>
+        <button class="btn primary" id="start" type="button">Start debate</button>
+      </div>
+    </section>
+
+    <section class="card round" aria-label="Round counter">
+      <p class="label">Rounds played</p>
+      <div class="metric"><span id="rn">0</span><small>/5</small></div>
+      <p class="motion" id="motionView">No motion set</p>
+    </section>
+
+    <section class="card log" aria-label="Transcript">
+      <p class="label">Transcript</p>
+      <div class="log-list" id="log" aria-live="polite"><p class="empty">Start a debate, then make your opening argument below.</p></div>
+    </section>
+
+    <section class="card coach" aria-label="Coach">
+      <p class="label">Coach</p>
+      <dl id="coach"><p class="hint">After each argument you send, a coach flags your strongest point, weakest point and a fix.</p></dl>
+    </section>
+
+    <section class="card compose" aria-label="Your argument">
+      <label class="label" for="arg">Your argument</label>
+      <textarea id="arg" rows="3" maxlength="1500" placeholder="Make your case in a few sentences." disabled></textarea>
+      <div class="row">
+        <button class="btn primary" id="send" type="button" disabled>Send argument</button>
+        <span class="badge">Ctrl + Enter</span>
+      </div>
+    </section>
+
+  </div>
+</main>
+<script>
+(()=>{
+const $=s=>document.querySelector(s), MAX=5;
+const st={motion:'',side:'for',history:[],round:0,busy:false};
+
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{
+  st.side=b.dataset.side;
+  document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+}));
+
+function setStatus(t){$('#status').textContent=t}
+function add(role,text){
+  const log=$('#log'); log.querySelector('.empty')?.remove();
+  const m=document.createElement('div'); m.className='msg '+role;
+  const w=document.createElement('div'); w.className='who'; w.textContent=role==='you'?'You':'Opponent';
+  const p=document.createElement('p'); p.textContent=text;
+  m.append(w,p); log.append(m); log.scrollTop=log.scrollHeight; return p;
+}
+function setCoach(text,isErr){
+  const dl=$('#coach'); dl.replaceChildren();
+  text.split('\n').filter(Boolean).forEach(line=>{
+    const i=line.indexOf(':'); const dt=document.createElement('dt'), dd=document.createElement('dd');
+    dt.textContent=i>0?line.slice(0,i):'Note'; dd.textContent=i>0?line.slice(i+1).trim():line;
+    if(isErr)dd.className='err'; dl.append(dt,dd);
+  });
+}
+async function post(url,body){
+  const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({})); if(!r.ok)throw new Error(d.error||'Request failed'); return d.text;
+}
+function lock(on){$('#arg').disabled=on||st.round>=MAX||!st.motion;$('#send').disabled=$('#arg').disabled;st.busy=on}
+
+$('#start').addEventListener('click',()=>{
+  const motion=$('#motion').value.trim();
+  if(!motion){$('#motion').focus();return}
+  Object.assign(st,{motion,history:[],round:0});
+  $('#rn').textContent=0; $('#motionView').textContent=`${st.side==='for'?'For':'Against'}: ${motion}`;
+  $('#log').replaceChildren(); add('ai','Motion accepted. I will argue the other side. Open when ready.');
+  setCoach('Strong: Waiting for your opening argument.');
+  setStatus('Live'); lock(false); $('#arg').focus();
+});
+
+async function send(){
+  const text=$('#arg').value.trim();
+  if(!text||st.busy||!st.motion||st.round>=MAX)return;
+  lock(true); $('#arg').value='';
+  add('you',text); st.history.push({role:'user',content:text}); st.round++; $('#rn').textContent=st.round;
+  const p=add('ai','Thinking…');
+  const body={motion:st.motion,userSide:st.side,level:$('#level').value,round:st.round,max:MAX,history:st.history};
+  try{
+    const [reply,coach]=await Promise.all([post('/api/debate',body),post('/api/coach',{...body,final:false})]);
+    p.textContent=reply; st.history.push({role:'assistant',content:reply}); setCoach(coach);
+    if(st.round>=MAX){
+      setStatus('Finished'); setCoach('Winner: Judging…');
+      setCoach(await post('/api/coach',{...body,history:st.history,final:true}));
+    }
+  }catch(e){
+    p.parentElement.remove(); st.history.pop(); st.round--; $('#rn').textContent=st.round;
+    $('#arg').value=text; setCoach('Error: '+e.message,true);
+  }
+  lock(false); if(st.round<MAX)$('#arg').focus();
+}
+$('#send').addEventListener('click',send);
+$('#arg').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))send()});
+
+/* cursor effects: spotlight + glowing border on cards, magnetic primary button */
+const canHover=matchMedia('(hover:hover) and (pointer:fine)').matches;
+const motionOK=matchMedia('(prefers-reduced-motion:no-preference)').matches;
+if(canHover){
+  document.querySelectorAll('.card').forEach(c=>c.addEventListener('pointermove',e=>{
+    const r=c.getBoundingClientRect();
+    c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px');
+  }));
+  if(motionOK){
+    const btn=$('#start');
+    addEventListener('pointermove',e=>{
+      const r=btn.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+      btn.style.transform=Math.hypot(dx,dy)<110?`translate(${dx*.18}px,${dy*.18}px)`:'';
+    });
+  }
+}
+})();
+</script>
+</body>
+</html>
