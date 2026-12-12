@@ -4,7 +4,7 @@ import express from 'express';
 const { AI_GATEWAY_API_KEY, MODEL = 'openai/gpt-4o-mini', PORT = 3000 } = process.env;
 if (!AI_GATEWAY_API_KEY || AI_GATEWAY_API_KEY.startsWith('your-')) {
   console.error('Missing AI_GATEWAY_API_KEY. Add it to the .env file.');
-  process.exit(1);
+  // Do not exit here: Vercel must keep the function alive to serve static pages.
 }
 
 const app = express();
@@ -12,6 +12,9 @@ app.use(express.json({ limit: '100kb' }));
 app.use(express.static('public'));
 
 async function ask(system, messages, max_tokens = 450) {
+  if (!AI_GATEWAY_API_KEY || AI_GATEWAY_API_KEY.startsWith('your-')) {
+    throw Object.assign(new Error('Missing AI_GATEWAY_API_KEY. Add a valid key in Vercel Environment Variables.'), { status: 503 });
+  }
   const r = await fetch('https://ai-gateway.vercel.sh/v1/chat/completions', {
     method: 'POST',
     headers: {
@@ -61,7 +64,8 @@ app.post('/api/coach', async (req, res) => {
       : 'You are a debate coach. Assess ONLY the last USER argument. Reply in exactly 3 lines, each under 25 words: "Strong: ...", "Weak: ... (name any logical fallacy)", "Try: a concrete improvement".';
     const prompt = `Motion: ${motion}\nUser argues: ${userSide.toUpperCase()}\n\n${transcript}`;
     res.json({ text: await ask(system, [{ role: 'user', content: prompt }], 250) });
-  } catch (e) { res.status(500).json({ error: e.message }); }
-});
+  } catch (e) { res.status(500).json({ error: e.message }); }});
 
-app.listen(PORT, () => console.log(`Debate helper running at http://localhost:${PORT}`));
+if (!process.env.VERCEL) app.listen(PORT, () => console.log(`Debate helper running at http://localhost:${PORT}`));
+
+export default app;
