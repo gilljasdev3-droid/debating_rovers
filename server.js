@@ -69,3 +69,6 @@ app.post('/api/coach', async (req, res) => {
 if (!process.env.VERCEL) app.listen(PORT, () => console.log(`Debate helper running at http://localhost:${PORT}`));
 
 export default app;
+
+
+app.get('/', (_req, res) => res.sendFile(new URL('./public/index.html', import.meta.url).pathname));
